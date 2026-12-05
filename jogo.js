@@ -220,9 +220,6 @@ function showChoice(key) {
   if(editing) actions.append(button("Cancelar","text-btn",()=>{editing=false;showTicket();}));
   s.append(opts,label,actions);update();
 }
-function ticketText() {
-  return ["Meu bilhete de “Depois do aplauso” 🌹","",...ids.map(key=>scenes[key].label+": "+state.answers[key].value),"","Da Tati ♡"].join("\n");
-}
 function showTicket() {
   const s = sceneHeader("Depois do aplauso","Esse bis é seu, Tati.","Quando você entrar em cena, já sabe quem vai estar procurando você na plateia. Boa peça! ♡");
   const paper=el("div","paper"), list=el("dl");
@@ -231,34 +228,47 @@ function showTicket() {
     const row=el("div");
     row.append(el("dt","",scenes[key].label),el("dd","",state.answers[key].value));list.append(row);
   });
-  paper.append(el("p","paper-sign","Da Tati ♡"));
-  const share=el("a","primary","Mandar no WhatsApp");
-  share.href="https://wa.me/?text="+encodeURIComponent(ticketText());
-  share.target="_blank";share.rel="noopener noreferrer";
-  const actions=el("div","actions"), feedback=el("p","final-note","Se quiser me contar, escolha nossa conversa no WhatsApp e toque em enviar.");
+  const signature=el("label","custom-label","Sua assinatura (opcional)");
+  const name=el("input");name.maxLength=50;name.autocomplete="off";
+  name.placeholder="Seu nome ou apelido";name.value=state.name||"";
+  name.addEventListener("input",()=>{state.name=name.value;persist();});
+  signature.append(name);signature.style.maxWidth="545px";signature.style.marginInline="auto";
+  const actions=el("div","actions");
+  const feedback=el("p","final-note");
   feedback.setAttribute("aria-live","polite");
-  const copy=button("Copiar bilhete","secondary",async()=>{
-    try {
-      if (!navigator.clipboard?.writeText) throw Error("manual");
-      await navigator.clipboard.writeText(ticketText());
-      feedback.textContent="Bilhete copiado. Agora dá pra colar na nossa conversa.";
-    } catch {
-      let field=s.querySelector("textarea");
-      if(!field) {
-        field=el("textarea");field.readOnly=true;field.rows=8;
-        field.setAttribute("aria-label","Bilhete para copiar");
-        field.style.cssText="display:block;width:100%;max-width:545px;margin:12px auto;padding:14px";
-        field.value=ticketText();feedback.after(field);
-      }
-      field.focus();field.select();
-      feedback.textContent="O bilhete está selecionado. Use a opção Copiar do seu aparelho.";
-    }
-  });
-  actions.append(share,copy);
-  const revise=button("Revisar escolhas","text-btn",showReview);
   const again=button("Jogar de novo","text-btn",start);
-  const more=el("div","actions");more.append(revise,again);
-  s.append(paper,actions,feedback,more);
+  if(state.sent) {
+    paper.append(el("p","paper-sign",state.name?.trim()||"Com carinho ♡"));
+    feedback.textContent="Bilhete entregue! Suas quatro escolhas chegaram ao meu painel. Até a peça ♡";
+    actions.append(again);s.append(paper,feedback,actions);return;
+  }
+  const revise=button("Revisar escolhas","text-btn",showReview);
+  const send=button("Finalizar e enviar","primary",async()=>{
+    if(send.disabled) return;
+    if(!state.pending) {
+      state.name=name.value.trim();
+      state.pending={id:Date.now()+"-"+crypto.randomUUID(),name:state.name,
+        answers:Object.fromEntries(ids.map(key=>[key,state.answers[key].value]))};
+      persist();
+    }
+    send.disabled=true;name.disabled=true;revise.disabled=true;
+    feedback.textContent="Entregando seu bilhete…";
+    const timeout=new AbortController();
+    const deadline=setTimeout(()=>timeout.abort(),15000);
+    try {
+      const response=await fetch(bilhetesEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(state.pending),signal:timeout.signal,credentials:"omit",referrerPolicy:"no-referrer"});
+      if(!response.ok || (await response.json()).received!==true) throw Error("delivery");
+      state.sent=true;delete state.pending;persist();showTicket();
+    } catch {
+      feedback.textContent="Ainda não consegui confirmar a entrega. Suas escolhas estão aqui. Confira a conexão e tente de novo.";
+      send.textContent="Tentar entregar de novo";send.disabled=false;
+    } finally { clearTimeout(deadline); }
+  });
+  if(state.pending){name.disabled=true;revise.disabled=true;send.textContent="Tentar entregar de novo";}
+  feedback.textContent="Ao finalizar, você me envia as quatro escolhas deste bilhete.";
+  actions.append(send,revise);
+  s.append(paper,signature,feedback,actions);
 }
 function showReview() {
   const s=sceneHeader("Bilhete de saída","Mudar uma pista","Escolha o detalhe que você quer trocar.");
@@ -267,7 +277,20 @@ function showReview() {
   ids.forEach(key=>opts.append(button(scenes[key].label,"option",()=>{editing=true;showChoice(key);})));
   s.append(opts,button("Voltar ao bilhete","text-btn replay",showTicket));
 }
-document.getElementById("start").addEventListener("click",start);
+function openCurtains(event) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {start();return;}
+  const trigger=event.currentTarget;
+  if (trigger.disabled) return;
+  trigger.disabled=true;
+  const ticket=cover.querySelector(".ticket");
+  ticket.classList.add("detaching");
+  setTimeout(()=>{
+    start();
+    ticket.classList.remove("detaching");
+    trigger.disabled=false;
+  },940);
+}
+document.getElementById("start").addEventListener("click",openCurtains);
 document.getElementById("help").addEventListener("click",()=>instructions.showModal());
 document.getElementById("closeHelp").addEventListener("click",()=>instructions.close());
 state = restore();
