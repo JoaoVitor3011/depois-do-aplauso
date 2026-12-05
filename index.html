@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#151923">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Uma cena extra para a Tati, na noite de Procura-se uma rosa.">
+  <meta property="og:title" content="Depois do aplauso">
+  <meta property="og:description" content="Tati, esse ingresso é seu.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="palco.webp">
+  <title>Depois do aplauso · Para Tati</title>
+  <link rel="icon" href="icone.png">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="teatro.css">
+  <script defer src="jogo.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Teatro de bolso</div>
+      <button type="button" class="quiet help" id="help"><span class="help-icon" aria-hidden="true">?</span> Como jogar</button>
+    </header>
+    <main id="main">
+      <section class="cover" id="cover">
+        <div class="intro">
+          <div class="eyebrow"><span class="line"></span> Um jogo da memória</div>
+          <h1>Depois do<br><em>aplauso<span>.</span></em></h1>
+          <p class="dedication">Tati,</p>
+          <p class="letter">o filme acabou e a gente ainda foi pro terraço. Fiquei pensando que a sua peça também merecia uma cena extra. Fiz essa aqui pra você.</p>
+          <button class="primary" type="button" id="start"><span class="play" aria-hidden="true"></span>Abrir as cortinas</button>
+          <p class="meta">4 pares <span>✦</span> no seu tempo</p>
+        </div>
+        <figure class="ticket">
+          <div class="art"><img src="palco.webp" width="1024" height="1024" alt="Teatrinho de papel com cortinas de veludo e uma rosa iluminada no palco."></div>
+          <figcaption><div><small>Espetáculo</small><strong>Procura-se uma rosa</strong></div><div class="date"><b>05</b><small>DEZ</small></div></figcaption>
+        </figure>
+      </section>
+      <section id="game" class="game" hidden aria-labelledby="sceneTitle"></section>
+    </main>
+    <footer><span>Uberlândia <span class="tiny-star">✦</span> 05 dez 2026</span><span>Da plateia, pra Tati <span class="heart">♡</span></span></footer>
+  </div>
+  <dialog id="instructions" aria-labelledby="helpTitle">
+    <div class="eyebrow"><span class="line"></span> Nos bastidores</div>
+    <h2 id="helpTitle">Como jogar</h2>
+    <p>Vire duas cartas por vez. Quando os desenhos combinarem, você escolhe um detalhe para o seu bilhete.</p>
+    <p>Encontrou os quatro pares? Aí dá pra ler o bilhete inteiro e, se quiser, mandar pra mim.</p>
+    <button class="primary" id="closeHelp" type="button">Entendi</button>
+  </dialog>
+</body>
+</html>
