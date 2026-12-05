@@ -16,11 +16,47 @@ dialog{color:var(--cream);background:#222330;border:1px solid #a1876c;border-rad
 @media(max-width:360px){.shell{padding:0 14px}.cover{column-gap:8px}.options{grid-template-columns:1fr}.help{gap:4px}.deck{gap:5px}.brand{gap:7px}footer{flex-wrap:wrap}.paper dl>div{gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-.ticket.detaching{background:transparent;box-shadow:none}
+.art{position:relative}
+.stage-parts,.stage-parts .empty-stage,.trapdoor,.curtain-track{position:absolute;inset:0}
+.stage-parts{overflow:hidden;opacity:0;pointer-events:none}
+.trapdoor{overflow:hidden;clip-path:inset(0 0 15% 0)}
+.paper-rose{transform-origin:44% 84%;clip-path:polygon(43.57% 20.24%,45.00% 18.81%,48.10% 18.57%,50.48% 19.52%,53.33% 20.00%,55.71% 21.67%,56.90% 23.33%,59.52% 23.33%,60.71% 25.00%,63.10% 26.19%,64.29% 28.10%,67.62% 28.33%,69.52% 29.76%,71.19% 31.43%,71.19% 33.10%,73.57% 34.29%,75.00% 35.95%,75.48% 37.86%,77.62% 40.24%,78.33% 42.62%,79.05% 44.05%,77.86% 46.19%,76.19% 48.10%,74.52% 50.00%,72.14% 51.43%,69.29% 52.86%,67.14% 53.33%,65.95% 56.43%,65.71% 58.57%,63.10% 61.19%,61.19% 63.57%,58.81% 63.81%,56.90% 64.29%,53.33% 64.05%,51.19% 63.10%,48.33% 61.43%,47.38% 59.52%,46.43% 57.62%,45.00% 57.62%,43.57% 60.48%,42.62% 64.05%,41.67% 67.86%,41.67% 71.67%,42.62% 75.24%,43.81% 77.86%,45.24% 74.76%,46.90% 72.38%,49.52% 69.76%,53.33% 67.86%,58.33% 67.38%,63.10% 67.86%,69.52% 69.76%,67.38% 71.19%,64.52% 74.76%,62.14% 77.14%,58.57% 78.81%,55.00% 79.05%,51.19% 78.33%,48.33% 77.38%,46.19% 77.86%,45.24% 79.05%,45.24% 84.52%,43.10% 84.52%,42.62% 80.24%,41.90% 77.62%,40.48% 72.86%,39.29% 71.19%,36.90% 70.48%,33.81% 71.43%,30.00% 72.38%,26.90% 71.90%,24.05% 70.71%,21.19% 67.86%,18.57% 65.00%,21.67% 64.05%,25.95% 61.90%,30.24% 60.71%,33.10% 61.43%,35.71% 63.10%,37.62% 65.24%,39.29% 68.57%,40.48% 70.24%,40.24% 66.43%,40.95% 62.62%,42.14% 59.05%,42.62% 56.67%,40.71% 56.19%,37.38% 57.86%,34.29% 58.57%,30.48% 58.10%,28.10% 57.14%,25.71% 55.48%,23.10% 55.00%,21.19% 54.05%,20.71% 51.67%,19.76% 49.76%,20.00% 48.10%,18.57% 46.43%,18.33% 44.05%,19.29% 40.95%,20.95% 38.33%,24.29% 36.19%,28.57% 35.24%,28.33% 31.67%,29.29% 28.33%,30.24% 26.43%,33.81% 24.05%,34.52% 22.86%,38.33% 21.19%,41.43% 21.19%)}
+.curtain-track{overflow:hidden;clip-path:polygon(20.5% 12.7%,24.5% 13.1%,27.2% 12.4%,30.6% 9.7%,32.2% 11.7%,36.3% 12.7%,40.8% 11.8%,43% 9.7%,46.7% 12.3%,50.8% 12.9%,54.3% 11.6%,55.5% 10%,58.4% 12%,62.4% 12%,65.6% 10.4%,68.1% 8.5%,71.2% 11.2%,74.4% 12.6%,79.2% 12.8%,79.8% 19%,81.2% 25%,84% 31.8%,88% 36.8%,94.5% 41.2%,92.6% 44%,90.5% 54%,89.4% 65%,87.9% 73.5%,86% 81.5%,85% 83%,82% 82.7%,79% 83.2%,76% 82.6%,72% 83.2%,68% 82.7%,65% 83.3%,61% 82.6%,57% 83.3%,53% 82.7%,50% 83.4%,47% 82.7%,44% 83.2%,41% 82.6%,37% 83.3%,34% 82.7%,30% 83.2%,27% 82.7%,24% 83.2%,21% 82.7%,18% 83.2%,14% 82.3%,13.4% 81%,12.1% 73%,11.2% 63%,10.9% 52%,10.9% 45%,10.7% 38%,13.9% 34.4%,16.8% 29%,18.9% 21%)}
+.curtain-panel{position:absolute;top:7.6%;bottom:16.5%;width:50.3%;overflow:hidden;background:#781f34;transform:translateX(var(--offstage)) scaleX(.76);will-change:transform}
+.curtain-panel.left{left:0;--offstage:-99%;--pull:-43%;--sway:-2deg;transform-origin:left top}
+.curtain-panel.right{right:0;--offstage:99%;--pull:43%;--sway:2deg;transform-origin:right top}
+.art .curtain-panel img{position:absolute;top:0;width:200%;height:100%;max-width:none;aspect-ratio:auto;object-fit:fill}
+.curtain-panel.left img{left:0}.curtain-panel.right img{right:0}
+.stage-transition::before{content:"";position:fixed;inset:0;z-index:5;background:var(--bg);pointer-events:auto;animation:house-lights var(--scene-time) ease both}
+.ticket.detaching{background:transparent;box-shadow:none;z-index:6;animation:stage-focus var(--scene-time) cubic-bezier(.25,.75,.22,1) both}
+.detaching .stage-parts{animation:change-set var(--scene-time) linear both}
+.detaching .paper-rose{animation:rose-retreat var(--scene-time) ease-in-out both}
+.detaching .curtain-panel{animation:draw-curtain var(--scene-time) cubic-bezier(.4,.03,.28,1) both}
 .ticket.detaching .art{outline:9px solid #eacda5;box-shadow:0 16px 32px #070a1259;animation:ticket-lift 900ms ease-in-out both;transform-origin:45% 85%}
 .ticket.detaching figcaption{z-index:1;background:#eacda5;transform-origin:4% 0;box-shadow:0 4px 7px #11132322;animation:unclip 910ms cubic-bezier(.38,.08,.56,.98) both}
 .ticket.detaching figcaption::before,.ticket.detaching figcaption::after{background:var(--bg)}
 @keyframes ticket-lift{0%,100%{transform:none}25%{transform:translateY(-1px) rotate(-.7deg)}55%{transform:translateY(-4px) rotate(-1.4deg)}82%{transform:translateY(-1px) rotate(.5deg)}}
 @keyframes unclip{0%{transform:translate(0,0) rotate(0);opacity:1}23%{transform:translate(0,1px) rotate(1deg)}49%{transform:translate(-1px,3px) rotate(5deg)}64%{transform:translate(0,9px) rotate(8deg);opacity:1}84%{transform:translate(6px,27px) rotate(12deg);opacity:.94}100%{transform:translate(10px,45px) rotate(15deg);opacity:0}}
+@keyframes stage-focus{
+  0%{opacity:1;transform:rotate(var(--ticket-tilt,2deg))}
+  25%,90%{opacity:1;transform:translate(var(--stage-x),var(--stage-y)) rotate(0) scale(var(--stage-scale))}
+  100%{opacity:0;transform:translate(var(--stage-x),var(--stage-y)) rotate(0) scale(var(--stage-scale))}
+}
+@keyframes house-lights{0%{opacity:0}23%,90%{opacity:.94}100%{opacity:1}}
+@keyframes change-set{0%,13%{opacity:0}22%,100%{opacity:1}}
+@keyframes rose-retreat{
+  0%,22%{transform:none}
+  30%{transform:translateY(-.6%) rotate(-2deg) scale(.97,1.02)}
+  49%{transform:translateY(2.5%) rotate(1deg) scale(.62,.73)}
+  66%{transform:translateY(10%) rotate(4deg) scale(.30,.38)}
+  80%,100%{transform:translateY(17%) rotate(5deg) scale(.10,.14)}
+}
+@keyframes draw-curtain{
+  0%,36%{transform:translateX(var(--offstage)) scaleX(.76)}
+  60%{transform:translateX(var(--pull)) skewX(var(--sway)) scaleX(.89)}
+  83%{transform:translateX(0) skewX(0) scaleX(1.01)}
+  90%,100%{transform:none}
+}
+@media(max-width:590px){.ticket{--ticket-tilt:4deg}}
 @media(max-width:760px){.ticket.detaching .art{outline-width:6px}}
 @media(prefers-reduced-motion:reduce){.ticket.detaching .art,.ticket.detaching figcaption{animation:none!important}}

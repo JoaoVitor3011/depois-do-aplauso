@@ -277,21 +277,53 @@ function showReview() {
   ids.forEach(key=>opts.append(button(scenes[key].label,"option",()=>{editing=true;showChoice(key);})));
   s.append(opts,button("Voltar ao bilhete","text-btn replay",showTicket));
 }
+function enterGame() {
+  if (!state) { start(); return; }
+  if (state.scene) showChoice(state.scene);
+  else showBoard();
+}
 function openCurtains(event) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {start();return;}
   const trigger=event.currentTarget;
   if (trigger.disabled) return;
+  const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (motion.matches) {enterGame();return;}
   trigger.disabled=true;
   const ticket=cover.querySelector(".ticket");
+  const stage=ticket.querySelector(".art");
+  const bounds=stage.getBoundingClientRect();
+  const width=document.documentElement.clientWidth, height=window.innerHeight;
+  const scale=Math.min(width*.79/stage.offsetWidth,height*.64/stage.offsetHeight,2.65);
+  const duration=2050;
+  ticket.style.setProperty("--stage-x",Math.round(width/2-bounds.left-bounds.width/2)+"px");
+  // The ticket scales about its midpoint. Keep the illustrated stage centered after the stub falls.
+  ticket.style.setProperty("--stage-y",Math.round(height/2-bounds.top-bounds.height/2+(scale-1)*(ticket.offsetHeight-stage.offsetHeight)/2)+"px");
+  ticket.style.setProperty("--stage-scale",String(scale));
+  document.body.style.setProperty("--scene-time",duration+"ms");
+  document.body.classList.add("stage-transition");
   ticket.classList.add("detaching");
-  setTimeout(()=>{
-    start();
+  let fallback;
+  function finish() {
+    if (!trigger.disabled) return;
+    clearTimeout(fallback);
+    ticket.removeEventListener("animationend",onEnd);
+    motion.removeEventListener("change",onMotion);
+    enterGame();
     ticket.classList.remove("detaching");
+    document.body.classList.remove("stage-transition");
     trigger.disabled=false;
-  },940);
+  }
+  function onEnd(e){if(e.target===ticket && e.animationName==="stage-focus")finish();}
+  function onMotion(e){if(e.matches)finish();}
+  ticket.addEventListener("animationend",onEnd);
+  motion.addEventListener("change",onMotion);
+  fallback=setTimeout(finish,duration+140);
 }
 document.getElementById("start").addEventListener("click",openCurtains);
 document.getElementById("help").addEventListener("click",()=>instructions.showModal());
 document.getElementById("closeHelp").addEventListener("click",()=>instructions.close());
 state = restore();
-if (state) { if(state.scene) showChoice(state.scene); else showBoard(); }
+const entryUrl=new URL(location.href);
+if(entryUrl.searchParams.get("cena")==="abertura"){
+  entryUrl.searchParams.delete("cena");
+  history.replaceState(null,"",entryUrl);
+}else if(state) enterGame();
